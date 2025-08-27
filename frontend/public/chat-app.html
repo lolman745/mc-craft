@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chat App</title>
+    <!-- Enhanced CSS -->
+    <link id="dynamic-stylesheet" rel="stylesheet" href="enhanced-styles.css">
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#007bff">
+    
+    <!-- Firebase SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/7.14.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/7.14.0/firebase-database.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/7.14.0/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/7.14.0/firebase-firestore.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/7.14.0/firebase-storage.js"></script>
+    
+    <!-- Enhanced UI JavaScript -->
+    <script id="dynamic-script" defer src="enhanced-ui.js"></script>
+     
+</head>
+<body>
+    <!-- Animated Background -->
+    <div class="animated-background">
+        <div class="floating-shapes">
+            <div class="shape shape-1"></div>
+            <div class="shape shape-2"></div>
+            <div class="shape shape-3"></div>
+            <div class="shape shape-4"></div>
+            <div class="shape shape-5"></div>
+        </div>
+    </div>
+
+    <!-- Mode Selection Screen -->
+    <div id="mode-selection-container" class="glass-container">
+        <div class="mode-header">
+            <h2 class="gradient-text">🚀 Select Load Mode</h2>
+            <p class="subtitle">Choose your chat experience</p>
+        </div>
+        <div class="mode-buttons-grid">
+            <button id="full-load-btn-pro" class="mode-btn premium-btn">
+                <div class="btn-icon">😎</div>
+                <div class="btn-text">
+                    <span class="btn-title">Full Load Pro</span>
+                    <span class="btn-desc">Premium Experience</span>
+                </div>
+            </button>
+            <button id="full-load-btn" class="mode-btn standard-btn">
+                <div class="btn-icon">👀❤️</div>
+                <div class="btn-text">
+                    <span class="btn-title">Full Load</span>
+                    <span class="btn-desc">Complete Features</span>
+                </div>
+            </button>
+            <button id="low-data-btn" class="mode-btn lite-btn">
+                <div class="btn-icon">🙅🏻‍♂️</div>
+                <div class="btn-text">
+                    <span class="btn-title">Low Data Load</span>
+                    <span class="btn-desc">Data Saver Mode</span>
+                </div>
+            </button>
+            <button id="mid-data-btn" class="mode-btn balanced-btn">
+                <div class="btn-icon">🤦🏻‍♂️</div>
+                <div class="btn-text">
+                    <span class="btn-title">Mid Data Load</span>
+                    <span class="btn-desc">Balanced Mode</span>
+                </div>
+            </button>
+        </div>
+    </div>
+
+    <!-- Main Chat Application Screen -->
+    <div id="app-container" style="display: none;">
+        <div id="login-container" class="centered-form glass-container">
+            <div class="login-header">
+                <div class="login-icon">💌</div>
+                <h2 class="gradient-text">Welcome Back</h2>
+                <p class="login-subtitle">Enter your credentials to continue</p>
+            </div>
+            <div class="input-group">
+                <div class="input-wrapper">
+                    <input id="password" type="password" placeholder="Enter password" class="enhanced-input">
+                    <div class="input-focus-border"></div>
+                </div>
+                <div class="input-wrapper">
+                    <input id="your" type="text" placeholder="Love you pillu 👀❤️" class="enhanced-input">
+                    <div class="input-focus-border"></div>
+                </div>
+            </div>
+            <button id="enter-chat" class="enhanced-btn primary-btn">
+                <span class="btn-shimmer"></span>
+                <span class="btn-content">Enter Chat 🤩😚</span>
+            </button>
+        </div>
+
+        <div id="chat-container" style="display: none;" class="glass-container">
+            <!-- Chat Header -->
+            <div class="chat-header">
+                <h1 id="chat_head" class="gradient-text chat-title" 
+                    onclick="location.href= 'https://maharashtraboardsolutions.guru/maharashtra-board-class-10-geography-solutions-chapter-8/'">
+                    💘 Happy Valentine's Day 💌
+                </h1>
+                <div class="chat-status">
+                    <div class="online-indicator pulse"></div>
+                    <span>Online</span>
+                </div>
+            </div>
+
+            <!-- Messages Area -->
+            <div id="chat-window" class="enhanced-chat-window">
+                <ul id="message-list" class="enhanced-message-list"></ul>
+            </div>
+
+            <!-- Typing Indicators -->
+            <div class="typing-indicator-container">
+                <div class="typing-indicator user-typing enhanced-typing" id="user-typing">
+                    <span class="typing-text">You are typing...</span>
+                    <div class="typing-dots">
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                    </div>
+                </div>
+                <div class="typing-indicator other-typing enhanced-typing" id="other-typing">
+                    <span class="typing-text"><span id="other-typing-name"></span> is typing...</span>
+                    <div class="typing-dots">
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Reply Preview -->
+            <div id="reply-preview" class="enhanced-reply-preview" style="display: none;">
+                <div class="reply-content"></div>
+                <button id="cancel-reply" class="cancel-reply-btn" onclick="cancelReply()">✕</button>
+            </div>
+
+            <!-- Message Input Area -->
+            <div class="message-input-container">
+                <div class="input-wrapper message-input-wrapper">
+                    <input id="message" type="text" placeholder="Type your message here... 💌😚" class="enhanced-input message-input">
+                    <div class="input-focus-border"></div>
+                </div>
+                <button id="send" class="enhanced-btn send-btn">
+                    <span class="btn-content">Send 💌</span>
+                </button>
+            </div>
+
+            <!-- Media Controls -->
+            <div class="media-controls">
+                <div class="media-buttons">
+                    <label for="image-upload" class="media-btn image-btn">
+                        <input type="file" id="image-upload" accept="image/*" multiple style="display: none;">
+                        <span class="media-icon">📷</span>
+                        <span class="media-text">Images</span>
+                    </label>
+                    
+                    <label for="video-upload" class="media-btn video-btn">
+                        <input type="file" id="video-upload" accept="video/*" style="display: none;">
+                        <span class="media-icon">🎥</span>
+                        <span class="media-text">Video</span>
+                    </label>
+                    
+                    <button id="start-recording" class="media-btn audio-btn">
+                        <span class="media-icon">🎤</span>
+                        <span class="media-text">Record</span>
+                    </button>
+                    
+                    <button id="stop-recording" class="media-btn stop-btn" style="display: none;">
+                        <span class="media-icon">⏹️</span>
+                        <span class="media-text">Stop</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Audio Playback -->
+            <audio id="audio-playback" controls style="display: none;" class="enhanced-audio"></audio>
+
+            <!-- Online Users -->
+            <div class="online-users-container">
+                <h3 class="online-title">Online Users</h3>
+                <ul id="online-users" class="online-users-list"></ul>
+            </div>
+
+            <!-- Video Call Section -->
+            <div id="video-call-section" class="enhanced-video-call" style="display: none">
+                <div class="video-header">
+                    <h2>📹 Video Call</h2>
+                    <button class="close-video-btn">✕</button>
+                </div>
+                <div class="video-content">
+                    <div class="video-stream local-stream">
+                        <p>Local Video</p>
+                        <video id="localVideo" autoplay muted class="enhanced-video"></video>
+                    </div>
+                    <div class="video-stream remote-stream">
+                        <p>Remote Video</p>
+                        <video id="remoteVideo" autoplay class="enhanced-video"></video>
+                    </div>
+                </div>
+                <div class="video-controls">
+                    <input type="text" id="peerId" placeholder="Enter Peer ID" class="enhanced-input peer-input">
+                    <button id="call-button" class="enhanced-btn call-btn">
+                        <span class="btn-content">📞 Call User</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Message Options -->
+            <div class="message-options enhanced-message-options">
+                <button class="options-btn reply-btn" onclick="window.replyToMessage('message')">
+                    <span class="btn-icon">↩️</span>
+                    Reply
+                </button>
+                <button class="options-btn delete-btn" onclick="window.deleteMessage('id')">
+                    <span class="btn-icon">🗑️</span>
+                    Delete
+                </button>
+            </div>
+
+            <!-- Status Message -->
+            <div id="status-message" class="enhanced-status hidden">
+                <div class="status-content"></div>
+            </div>
+
+            <!-- Hearts Animation Container -->
+            <div id="hearts-container" class="hearts-animation-container"></div>
+
+            <!-- Fireworks Canvas -->
+            <canvas id="fireworksCanvas" class="fireworks-canvas" style="display: none;"></canvas>
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="loading-spinner">
+            <div class="spinner-ring"></div>
+            <div class="spinner-ring"></div>
+            <div class="spinner-ring"></div>
+        </div>
+        <p class="loading-text">Loading your chat experience...</p>
+    </div>
+
+<script>
+    console.log("Enhanced Chat App HTML loaded");
+</script>
+   
+</body>
+</html>
